@@ -35,6 +35,7 @@ func physics_update(delta: float) -> void:
 
 
 func _strike(player: Player) -> void:
+	zombie.struck.emit()
 	zombie.play_voice(PlaceholderSounds.swipe())
 	if zombie.player_distance() > zombie.data.attack_range * strike_range_factor:
 		return

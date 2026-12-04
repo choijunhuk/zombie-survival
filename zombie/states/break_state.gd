@@ -29,6 +29,7 @@ func physics_update(delta: float) -> void:
 	_timer -= delta
 	if _timer <= 0.0:
 		_timer = zombie.data.attack_interval
+		zombie.struck.emit()
 		zombie.play_voice(PlaceholderSounds.swipe())
 		zombie.obstacle.call(&"take_zombie_hit", zombie.data.damage, zombie.global_position)
 

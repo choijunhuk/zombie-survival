@@ -12,6 +12,10 @@ const NAV_GROUP: StringName = &"nav_geometry"
 @export var size: Vector2i = Vector2i(10, 8)
 @export var wall_height: int = 3
 @export var has_bed: bool = true
+## 실내 바닥 판을 땅에서 띄우는 높이(m). 겹쳐서 깜빡이지 않을 만큼만 띄운다.
+@export var floor_lift: float = 0.012
+## 지붕 판이 벽 밖으로 나오는 길이(m).
+@export var roof_overhang: float = 0.4
 
 var door: Door
 var _walls: GridMap
@@ -61,11 +65,12 @@ func _ready() -> void:
 	add_child(north_window)
 
 	_add_container("Fridge", "냉장고", FRIDGE_LOOT, Vector3(4.5, 0.0, 1.35),
-		Vector3(0.9, 1.8, 0.6), Color(0.85, 0.87, 0.9))
+		Vector3(0.9, 1.8, 0.6), Color(0.85, 0.87, 0.9), LootContainer.Look.FRIDGE, Vector3.BACK)
 	_add_container("Shelf", "선반", SHELF_LOOT, Vector3(size.x - 1.5, 0.0, 1.35),
-		Vector3(0.9, 1.8, 0.6), Color(0.5, 0.38, 0.26))
+		Vector3(0.9, 1.8, 0.6), Color(0.5, 0.38, 0.26), LootContainer.Look.SHELF, Vector3.BACK)
 	_add_container("Drawer", "서랍", DRAWER_LOOT, Vector3(size.x - 1.35, 0.0, 3.5),
-		Vector3(0.6, 0.9, 0.9), Color(0.42, 0.3, 0.2))
+		Vector3(0.6, 0.9, 0.9), Color(0.42, 0.3, 0.2), LootContainer.Look.DRAWER, Vector3.LEFT)
+	_add_trim(door_x, west_window_z, north_window_x)
 
 	if has_bed:
 		var bed := Bed.new()
@@ -92,10 +97,42 @@ func _add_grid(grid_name: String, library: MeshLibrary) -> GridMap:
 	return grid
 
 
+## 충돌 없는 장식. 실내 마룻바닥, 문과 창문 자리의 바닥, 처마가 나온 지붕 판.
+func _add_trim(door_x: int, west_window_z: int, north_window_x: int) -> void:
+	var trim := Node3D.new()
+	trim.name = "Trim"
+	add_child(trim)
+	_add_floor_plane(trim, Vector3(size.x * 0.5, floor_lift, size.y * 0.5), Vector2(size.x - 2.0, size.y - 2.0))
+	_add_floor_plane(trim, Vector3(door_x + 0.5, floor_lift, size.y - 0.5), Vector2.ONE)
+	_add_floor_plane(trim, Vector3(0.5, floor_lift, west_window_z + 0.5), Vector2.ONE)
+	_add_floor_plane(trim, Vector3(north_window_x + 0.5, floor_lift, 0.5), Vector2.ONE)
+	var roof_material: StandardMaterial3D = WorldMaterials.solid(
+		"roof", Color(0.16, 0.13, 0.12), 0.95, 0.0, Vector3(0.6, 0.6, 0.6)
+	)
+	WorldMaterials.add_box(
+		trim, Vector3(size.x + roof_overhang * 2.0, 0.14, size.y + roof_overhang * 2.0),
+		Vector3(size.x * 0.5, wall_height + 1.07, size.y * 0.5), roof_material
+	)
+
+
+func _add_floor_plane(parent: Node3D, at: Vector3, plane_size: Vector2) -> void:
+	var mesh := PlaneMesh.new()
+	mesh.size = plane_size
+	mesh.material = WorldMaterials.wood_floor()
+	var plane := MeshInstance3D.new()
+	plane.mesh = mesh
+	plane.position = at
+	plane.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	parent.add_child(plane)
+
+
 func _add_container(
-	node_name: String, shown_name: String, table: LootTable, at: Vector3, box: Vector3, tint: Color
+	node_name: String, shown_name: String, table: LootTable, at: Vector3, box: Vector3, tint: Color,
+	look: LootContainer.Look, front: Vector3
 ) -> void:
 	var container: LootContainer = LootContainer.create(node_name, shown_name, table, box, tint)
+	container.look = look
+	container.front = front
 	container.position = at
 	container.add_to_group(NAV_GROUP)
 	add_child(container)

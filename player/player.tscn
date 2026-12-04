@@ -11,6 +11,8 @@
 [ext_resource type="Script" path="res://player/player_equipment.gd" id="9"]
 [ext_resource type="Script" path="res://player/player_interaction.gd" id="10"]
 [ext_resource type="Script" path="res://player/player_sleep.gd" id="11"]
+[ext_resource type="Script" path="res://player/camera_effects.gd" id="12"]
+[ext_resource type="Script" path="res://player/player_feedback_audio.gd" id="13"]
 
 [sub_resource type="CapsuleShape3D" id="1"]
 radius = 0.35
@@ -34,8 +36,10 @@ current = true
 fov = 75.0
 far = 100.0
 
+[node name="CameraEffects" type="Node" parent="Head/Camera3D"]
+script = ExtResource("12")
+
 [node name="WeaponView" type="Node3D" parent="Head/Camera3D"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.3, -0.28, -0.45)
 script = ExtResource("5")
 
 [node name="HealthComponent" type="Node" parent="."]
@@ -61,3 +65,6 @@ script = ExtResource("10")
 
 [node name="Sleep" type="Node" parent="."]
 script = ExtResource("11")
+
+[node name="FeedbackAudio" type="Node" parent="."]
+script = ExtResource("13")

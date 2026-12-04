@@ -3,6 +3,8 @@ extends CharacterBody3D
 ## 좀비 본체. 지각(시각, 청각), 이동, 피격을 맡고 판단은 States 아래 상태 스크립트가 한다.
 
 signal state_changed(new_state: StringName)
+## 공격이나 문 부수기에서 실제로 팔을 휘두르는 순간. 겉모습(ZombieVisual)이 듣는다.
+signal struck
 
 @export var data: ZombieData
 
@@ -16,6 +18,8 @@ signal state_changed(new_state: StringName)
 @export var eye_height: float = 1.5
 ## 넉백 속도가 줄어드는 빠르기(m/s²).
 @export var knockback_decay: float = 12.0
+## 죽은 뒤 쓰러지는 모습이 남아 있는 시간(초). 지나면 노드를 지운다.
+@export var death_linger: float = 1.0
 
 @export_group("Sound")
 @export var groan_interval_min: float = 4.0
@@ -221,6 +225,8 @@ func take_hit(damage: float, knockback: Vector3, from_position: Vector3) -> void
 # --- 소리 ---
 
 func play_voice(stream: AudioStream) -> void:
+	if health.is_dead():
+		return
 	_voice.stream = stream
 	_voice.play()
 
@@ -246,6 +252,8 @@ func _current_think_interval() -> float:
 
 
 func _on_velocity_computed(safe_velocity: Vector3) -> void:
+	if health.is_dead():
+		return
 	velocity.x = safe_velocity.x + _knockback.x
 	velocity.z = safe_velocity.z + _knockback.z
 	move_and_slide()
@@ -264,5 +272,14 @@ func _on_noise_emitted(noise_position: Vector3, radius: float) -> void:
 
 
 func _on_died() -> void:
+	# 게임에서는 바로 빠진다: 그룹, 충돌, 이동, 회피, 소리. 겉모습만 잠깐 남는다.
 	remove_from_group(&"zombies")
-	queue_free()
+	set_physics_process(false)
+	collision_layer = 0
+	collision_mask = 0
+	($CollisionShape3D as CollisionShape3D).set_deferred(&"disabled", true)
+	velocity = Vector3.ZERO
+	nav.avoidance_enabled = false
+	_voice.stop()
+	_steps.stop()
+	get_tree().create_timer(death_linger, false).timeout.connect(queue_free)

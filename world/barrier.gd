@@ -24,6 +24,8 @@ const HAMMER_ID: StringName = &"hammer"
 @export var max_planks: int = 4
 @export var plank_health: float = 50.0
 @export var nails_per_plank: int = 2
+## 판자를 기울이는 정도(라디안). 겉모습만 바뀐다.
+@export var plank_tilt: float = 0.035
 
 var is_broken: bool = false
 ## 붙어 있는 판자 각각의 남은 체력. 마지막 것이 가장 바깥쪽이다.
@@ -60,6 +62,7 @@ func _ready() -> void:
 	_plank_root = Node3D.new()
 	_plank_root.name = "Planks"
 	add_child(_plank_root)
+	_decorate()
 
 	health = HealthComponent.new()
 	health.name = "HealthComponent"
@@ -138,9 +141,12 @@ func load_data(data: Dictionary) -> void:
 # --- 하위 클래스가 바꾸는 부분 ---
 
 func _make_material() -> Material:
-	var material := StandardMaterial3D.new()
-	material.albedo_color = color
-	return material
+	return WorldMaterials.wood("barrier_%s" % color.to_html(false), color)
+
+
+## 문틀이나 손잡이 같은 장식 메시를 붙인다. 문짝과 같이 움직일 것은 _panel 아래에 둔다.
+func _decorate() -> void:
+	pass
 
 
 ## 판자가 없을 때 길을 막는가.
@@ -182,16 +188,23 @@ func _refresh() -> void:
 func _rebuild_plank_meshes() -> void:
 	for child: Node in _plank_root.get_children():
 		child.queue_free()
-	var material := StandardMaterial3D.new()
-	material.albedo_color = Color(0.62, 0.48, 0.3)
+	# 나뭇결이 가로(x축)로 흐르는 판자. 못 머리는 어두운 금속 조각이다.
+	var material: StandardMaterial3D = WorldMaterials.solid(
+		"plank", Color(0.5, 0.38, 0.24), 0.9, 0.0, Vector3(0.35, 5.0, 5.0)
+	)
+	var nail: StandardMaterial3D = WorldMaterials.solid("nail", Color(0.2, 0.2, 0.22), 0.5, 0.7)
 	for i: int in range(planks.size()):
-		var mesh := BoxMesh.new()
-		mesh.size = Vector3(panel_size.x + 0.3, 0.18, panel_size.z + 0.12)
-		mesh.material = material
-		var plank := MeshInstance3D.new()
-		plank.mesh = mesh
-		plank.position = Vector3(0.0, panel_size.y * (i + 1.0) / (max_planks + 1.0), 0.0)
-		_plank_root.add_child(plank)
+		var plank: MeshInstance3D = WorldMaterials.add_box(
+			_plank_root, Vector3(panel_size.x + 0.3, 0.18, panel_size.z + 0.12),
+			Vector3(0.0, panel_size.y * (i + 1.0) / (max_planks + 1.0), 0.0), material
+		)
+		# 대충 박은 느낌이 나게 번갈아 조금씩 기울인다.
+		plank.rotation.z = plank_tilt * (1.0 if i % 2 == 0 else -1.0) * (1.0 + 0.5 * (i % 3))
+		for side: float in [-1.0, 1.0]:
+			WorldMaterials.add_box(
+				plank, Vector3(0.04, 0.04, panel_size.z + 0.15),
+				Vector3(side * (panel_size.x * 0.5 + 0.06), 0.0, 0.0), nail
+			)
 
 
 func _on_secondary_interacted(player: Player) -> void:

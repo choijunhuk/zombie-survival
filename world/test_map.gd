@@ -50,6 +50,7 @@ func _ready() -> void:
 	_add_floor_collision()
 	_bake_navigation()
 	_add_lighting()
+	_build_scenery()
 
 	_zombies = Node3D.new()
 	_zombies.name = "Zombies"
@@ -77,6 +78,11 @@ func _build_structures() -> void:
 	# 벽에 막히는지 확인하기 위한 낱개 벽.
 	_build_wall_line(Vector3i(-10, 0, -6), Vector3i(1, 0, 0), 6)
 	_build_wall_line(Vector3i(-14, 0, 6), Vector3i(0, 0, 1), 5)
+
+
+## 충돌도 내비게이션도 없는 장식(도로, 소품). 하위 맵이 덮어쓴다.
+func _build_scenery() -> void:
+	pass
 
 
 func _add_grid(grid_name: String, library: MeshLibrary, solid: bool) -> GridMap:

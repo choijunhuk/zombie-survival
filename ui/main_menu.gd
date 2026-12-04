@@ -4,6 +4,10 @@ extends Control
 
 const GAME_SCENE: String = "res://main.tscn"
 
+@export var button_size: Vector2 = Vector2(300.0, 46.0)
+## 메뉴와 조작 안내 사이 간격(px).
+@export var column_gap: int = 90
+
 var new_game_button: Button
 var continue_button: Button
 var quit_button: Button
@@ -59,30 +63,49 @@ func _find_save_manager() -> Node:
 func _build() -> void:
 	var background := ColorRect.new()
 	background.name = "Background"
-	background.color = Color(0.06, 0.07, 0.08)
+	background.color = Color(0.045, 0.05, 0.05)
 	background.set_anchors_preset(Control.PRESET_FULL_RECT)
 	background.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(background)
+	add_child(_make_glow())
 
 	var center := CenterContainer.new()
 	center.name = "Center"
 	center.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(center)
 
+	var columns := HBoxContainer.new()
+	columns.name = "Columns"
+	columns.add_theme_constant_override(&"separation", column_gap)
+	center.add_child(columns)
+
 	var box := VBoxContainer.new()
 	box.name = "Box"
-	box.add_theme_constant_override(&"separation", 14)
-	center.add_child(box)
+	box.add_theme_constant_override(&"separation", 12)
+	box.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	columns.add_child(box)
 
 	var title := Label.new()
 	title.name = "Title"
 	title.text = "좀비 서바이벌"
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title.add_theme_font_size_override(&"font_size", 56)
+	title.add_theme_font_size_override(&"font_size", UiTheme.FONT_TITLE)
+	title.add_theme_color_override(&"font_color", Color(0.9, 0.87, 0.8))
 	box.add_child(title)
 
+	var line := ColorRect.new()
+	line.color = UiTheme.COLOR_ACCENT
+	line.custom_minimum_size = Vector2(0.0, 3.0)
+	box.add_child(line)
+
+	var subtitle := Label.new()
+	subtitle.name = "Subtitle"
+	subtitle.text = "먹고, 숨고, 막아라. 하루라도 더 버텨라."
+	subtitle.theme_type_variation = UiTheme.DIM_LABEL
+	subtitle.add_theme_font_size_override(&"font_size", UiTheme.FONT_NORMAL)
+	box.add_child(subtitle)
+
 	var gap := Control.new()
-	gap.custom_minimum_size = Vector2(0.0, 30.0)
+	gap.custom_minimum_size = Vector2(0.0, 26.0)
 	box.add_child(gap)
 
 	new_game_button = _add_button(box, "NewGameButton", "새 게임", start_new_game)
@@ -90,12 +113,42 @@ func _build() -> void:
 	quit_button = _add_button(box, "QuitButton", "종료", quit_game)
 	new_game_button.grab_focus.call_deferred()
 
+	var controls_panel := PanelContainer.new()
+	controls_panel.name = "Controls"
+	controls_panel.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	controls_panel.add_child(UiTheme.make_controls_list())
+	columns.add_child(controls_panel)
+
+
+## 화면 가운데가 아주 옅게 붉은, 가장자리가 어두운 배경.
+func _make_glow() -> TextureRect:
+	var gradient := Gradient.new()
+	gradient.set_color(0, Color(0.2, 0.07, 0.06, 0.55))
+	gradient.set_color(1, Color(0.0, 0.0, 0.0, 0.0))
+	var texture := GradientTexture2D.new()
+	texture.gradient = gradient
+	texture.fill = GradientTexture2D.FILL_RADIAL
+	texture.fill_from = Vector2(0.5, 0.55)
+	texture.fill_to = Vector2(1.0, 0.55)
+	texture.width = 128
+	texture.height = 128
+	var glow := TextureRect.new()
+	glow.name = "Glow"
+	glow.texture = texture
+	glow.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	glow.stretch_mode = TextureRect.STRETCH_SCALE
+	glow.set_anchors_preset(Control.PRESET_FULL_RECT)
+	glow.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return glow
+
 
 func _add_button(parent: Control, node_name: String, text: String, action: Callable) -> Button:
 	var button := Button.new()
 	button.name = node_name
 	button.text = text
-	button.custom_minimum_size = Vector2(280.0, 48.0)
+	button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	button.custom_minimum_size = button_size
+	button.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	button.pressed.connect(action)
 	parent.add_child(button)
 	return button

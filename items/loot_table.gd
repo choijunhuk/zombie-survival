@@ -11,7 +11,8 @@ func roll(rng: RandomNumberGenerator) -> Array[ItemStack]:
 	for entry: LootEntry in entries:
 		if entry == null or entry.item == null:
 			continue
-		if rng.randf() > entry.chance:
+		# 확률 0은 따로 거른다. randf()가 정확히 0.0이면 아래 비교를 통과해 버린다.
+		if entry.chance <= 0.0 or rng.randf() > entry.chance:
 			continue
 		var count: int = rng.randi_range(entry.min_count, maxi(entry.min_count, entry.max_count))
 		if count > 0:

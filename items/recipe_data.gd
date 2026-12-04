@@ -17,10 +17,17 @@ func can_craft(inventory: InventoryComponent) -> bool:
 		return false
 	if required_tool != &"" and inventory.count_of(required_tool) <= 0:
 		return false
+	# 재료가 빠지면서 비는 무게.
+	var freed: float = 0.0
 	for i: int in range(ingredient_ids.size()):
 		if inventory.count_of(ingredient_ids[i]) < _count_at(i):
 			return false
-	return true
+		var ingredient: ItemData = ItemDB.get_item(ingredient_ids[i])
+		if ingredient != null:
+			freed += ingredient.weight * _count_at(i)
+	# 결과물이 재료보다 무거울 수 있다. 들어갈 자리가 없으면 재료만 사라지므로 만들지 않는다.
+	var needed: float = result.weight * result_count
+	return needed <= inventory.get_free_weight() + freed + 0.0001
 
 
 ## 만들 수 있으면 재료를 없애고 결과물을 넣는다.

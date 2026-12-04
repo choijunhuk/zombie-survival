@@ -13,6 +13,12 @@ extends "res://world/test_map.gd"
 	Vector3(42.0, 0.0, -8.0),
 ]
 
+@export_group("Scenery")
+@export var prop_seed: int = 7
+## 남북 도로의 중심 x와 동서 도로의 중심 z. 집과 담장을 피해 잡은 값이다.
+@export var road_center: Vector2 = Vector2(-1.0, 3.0)
+@export var road_width: float = 4.0
+
 
 func _build_structures() -> void:
 	for i: int in range(house_positions.size()):
@@ -24,3 +30,34 @@ func _build_structures() -> void:
 	_build_wall_line(Vector3i(-30, 0, -20), Vector3i(0, 0, 1), 10)
 	_build_wall_line(Vector3i(30, 0, -28), Vector3i(1, 0, 0), 10)
 	_build_wall_line(Vector3i(-40, 0, 40), Vector3i(1, 0, 0), 12)
+
+
+func _build_scenery() -> void:
+	var length: float = half_size * 2.0 - 2.0
+	var half_width: float = road_width * 0.5
+	var roads: Array[Rect2] = [
+		Rect2(-length * 0.5, road_center.y - half_width, length, road_width),
+		Rect2(road_center.x - half_width, -length * 0.5, road_width, length),
+	]
+	# 도로는 바닥 바로 위에 얹는 얇은 판이다. 겹치는 곳이 깜빡이지 않게 높이를 조금 다르게 둔다.
+	for i: int in range(roads.size()):
+		var mesh := PlaneMesh.new()
+		mesh.size = roads[i].size
+		mesh.material = WorldMaterials.road()
+		var strip := MeshInstance3D.new()
+		strip.name = "Road%d" % (i + 1)
+		strip.mesh = mesh
+		strip.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var center: Vector2 = roads[i].get_center()
+		strip.position = Vector3(center.x, 0.012 + 0.004 * i, center.y)
+		add_child(strip)
+
+	var props := Props.new()
+	props.name = "Props"
+	props.prop_seed = prop_seed
+	props.half_size = half_size
+	props.footprints = _footprints
+	props.blocked_rects = roads
+	props.is_blocked = _is_blocked
+	add_child(props)
+	props.build()

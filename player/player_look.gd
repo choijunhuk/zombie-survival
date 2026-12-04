@@ -24,9 +24,6 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion:
 		if look_enabled:
 			_apply_look((event as InputEventMouseMotion).relative)
-	elif event.is_action_pressed(&"pause"):
-		# 일시정지 메뉴가 생기기 전까지는 Esc가 마우스만 풀어 준다.
-		set_look_enabled(not look_enabled)
 	elif event is InputEventMouseButton and event.is_pressed() and not look_enabled:
 		set_look_enabled(true)
 		get_viewport().set_input_as_handled()
