@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="RecipeData" format=3]
+
+[ext_resource type="Script" path="res://items/recipe_data.gd" id="1"]
+[ext_resource type="Resource" path="res://data/items/spiked_bat.tres" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"spiked_bat"
+ingredient_ids = Array[StringName]([&"baseball_bat", &"nails"])
+ingredient_counts = Array[int]([1, 4])
+required_tool = &"hammer"
+result = ExtResource("2")
+result_count = 1

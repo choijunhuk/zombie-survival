@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" path="res://items/weapon_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"spiked_bat"
+display_name = "못 박은 방망이"
+type = 2
+weight = 1.2
+max_stack = 1
+damage = 50.0
+reach = 1.8
+arc_degrees = 90.0
+stamina_cost = 10.0
+noise_radius = 6.0
+max_durability = 45.0
+knockback = 4.0
+cooldown = 0.7
+is_ranged = false

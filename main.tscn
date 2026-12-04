@@ -1,0 +1,17 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://world/town_map.tscn" id="1"]
+[ext_resource type="PackedScene" path="res://player/player.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://ui/hud.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://ui/inventory_ui.tscn" id="4"]
+
+[node name="Main" type="Node3D"]
+
+[node name="Map" parent="." instance=ExtResource("1")]
+
+[node name="Player" parent="." instance=ExtResource("2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0)
+
+[node name="Hud" parent="." instance=ExtResource("3")]
+
+[node name="InventoryUi" parent="." instance=ExtResource("4")]

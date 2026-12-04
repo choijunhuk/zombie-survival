@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="LootTable" format=3]
+
+[ext_resource type="Script" path="res://items/loot_table.gd" id="1"]
+[ext_resource type="Script" path="res://items/loot_entry.gd" id="2"]
+[ext_resource type="Resource" path="res://data/items/plank.tres" id="3"]
+[ext_resource type="Resource" path="res://data/items/nails.tres" id="4"]
+[ext_resource type="Resource" path="res://data/items/hammer.tres" id="5"]
+[ext_resource type="Resource" path="res://data/items/water_bottle.tres" id="6"]
+
+[sub_resource type="Resource" id="plank"]
+script = ExtResource("2")
+item = ExtResource("3")
+chance = 0.8
+min_count = 1
+max_count = 3
+
+[sub_resource type="Resource" id="nails"]
+script = ExtResource("2")
+item = ExtResource("4")
+chance = 0.8
+min_count = 4
+max_count = 10
+
+[sub_resource type="Resource" id="hammer"]
+script = ExtResource("2")
+item = ExtResource("5")
+chance = 0.6
+min_count = 1
+max_count = 1
+
+[sub_resource type="Resource" id="water"]
+script = ExtResource("2")
+item = ExtResource("6")
+chance = 0.4
+min_count = 1
+max_count = 1
+
+[resource]
+script = ExtResource("1")
+entries = Array[ExtResource("2")]([SubResource("plank"), SubResource("nails"), SubResource("hammer"), SubResource("water")])

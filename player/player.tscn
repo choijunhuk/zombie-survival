@@ -1,0 +1,63 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://player/player.gd" id="1"]
+[ext_resource type="Script" path="res://player/player_look.gd" id="2"]
+[ext_resource type="Script" path="res://components/health_component.gd" id="3"]
+[ext_resource type="Script" path="res://player/player_combat.gd" id="4"]
+[ext_resource type="Script" path="res://player/weapon_view.gd" id="5"]
+[ext_resource type="Script" path="res://components/needs_component.gd" id="6"]
+[ext_resource type="Script" path="res://components/infection_component.gd" id="7"]
+[ext_resource type="Script" path="res://components/inventory_component.gd" id="8"]
+[ext_resource type="Script" path="res://player/player_equipment.gd" id="9"]
+[ext_resource type="Script" path="res://player/player_interaction.gd" id="10"]
+[ext_resource type="Script" path="res://player/player_sleep.gd" id="11"]
+
+[sub_resource type="CapsuleShape3D" id="1"]
+radius = 0.35
+height = 1.8
+
+[node name="Player" type="CharacterBody3D"]
+collision_layer = 2
+collision_mask = 13
+script = ExtResource("1")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+shape = SubResource("1")
+
+[node name="Head" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
+script = ExtResource("2")
+
+[node name="Camera3D" type="Camera3D" parent="Head"]
+current = true
+fov = 75.0
+far = 100.0
+
+[node name="WeaponView" type="Node3D" parent="Head/Camera3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.3, -0.28, -0.45)
+script = ExtResource("5")
+
+[node name="HealthComponent" type="Node" parent="."]
+script = ExtResource("3")
+
+[node name="Needs" type="Node" parent="."]
+script = ExtResource("6")
+
+[node name="Infection" type="Node" parent="."]
+script = ExtResource("7")
+
+[node name="Inventory" type="Node" parent="."]
+script = ExtResource("8")
+
+[node name="Combat" type="Node" parent="."]
+script = ExtResource("4")
+
+[node name="Equipment" type="Node" parent="."]
+script = ExtResource("9")
+
+[node name="Interaction" type="Node" parent="."]
+script = ExtResource("10")
+
+[node name="Sleep" type="Node" parent="."]
+script = ExtResource("11")

@@ -1,0 +1,48 @@
+[gd_resource type="Resource" script_class="LootTable" format=3]
+
+[ext_resource type="Script" path="res://items/loot_table.gd" id="1"]
+[ext_resource type="Script" path="res://items/loot_entry.gd" id="2"]
+[ext_resource type="Resource" path="res://data/items/frying_pan.tres" id="3"]
+[ext_resource type="Resource" path="res://data/items/backpack.tres" id="4"]
+[ext_resource type="Resource" path="res://data/items/canned_food.tres" id="5"]
+[ext_resource type="Resource" path="res://data/items/pistol.tres" id="6"]
+[ext_resource type="Resource" path="res://data/items/pistol_ammo.tres" id="7"]
+
+[sub_resource type="Resource" id="pan"]
+script = ExtResource("2")
+item = ExtResource("3")
+chance = 0.6
+min_count = 1
+max_count = 1
+
+[sub_resource type="Resource" id="bag"]
+script = ExtResource("2")
+item = ExtResource("4")
+chance = 0.7
+min_count = 1
+max_count = 1
+
+[sub_resource type="Resource" id="canned"]
+script = ExtResource("2")
+item = ExtResource("5")
+chance = 0.5
+min_count = 1
+max_count = 2
+
+[sub_resource type="Resource" id="pistol"]
+script = ExtResource("2")
+item = ExtResource("6")
+chance = 0.25
+min_count = 1
+max_count = 1
+
+[sub_resource type="Resource" id="pistol_ammo"]
+script = ExtResource("2")
+item = ExtResource("7")
+chance = 0.4
+min_count = 6
+max_count = 12
+
+[resource]
+script = ExtResource("1")
+entries = Array[ExtResource("2")]([SubResource("pan"), SubResource("bag"), SubResource("canned"), SubResource("pistol"), SubResource("pistol_ammo")])

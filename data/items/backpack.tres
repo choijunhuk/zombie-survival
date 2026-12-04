@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="BagData" format=3]
+
+[ext_resource type="Script" path="res://items/bag_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"backpack"
+display_name = "배낭"
+type = 5
+weight = 0.5
+max_stack = 1
+capacity_bonus = 10.0
